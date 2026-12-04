@@ -1,0 +1,66 @@
+version: 1
+files:
+  orders: orders.csv
+  payments: payments.csv
+  fulfillment: fulfillment.csv
+sources:
+  orders:
+    required_columns: [order_id, order_date, customer_name, email, total]
+    aliases:
+      order_id: [Order ID, order_number, order id]
+      order_date: [Ordered At, date]
+      customer_name: [Customer, buyer name]
+      email: [Email Address, customer email]
+      total: [Order Total, total amount]
+      address: [Ship To, shipping address]
+    required_fields: [order_id, order_date, customer_name, email, total]
+    date_formats:
+      order_date: ["%Y-%m-%d", "%m/%d/%Y", "%d-%b-%Y"]
+    money_fields: [total]
+    enums: {}
+  payments:
+    required_columns: [order_id, transaction_id, payment_date, amount, status]
+    aliases:
+      order_id: [Order Number, order id]
+      transaction_id: [Transaction ID, txn_id]
+      payment_date: [Paid At, date]
+      amount: [Amount Paid, amount]
+      status: [Payment Status, status]
+    required_fields: [order_id, transaction_id, payment_date, amount, status]
+    date_formats:
+      payment_date: ["%Y-%m-%d", "%d/%m/%Y", "%b %d, %Y"]
+    money_fields: [amount]
+    enums:
+      status:
+        paid: paid
+        settled: paid
+        captured: paid
+        refunded: refunded
+  fulfillment:
+    required_columns: [order_id, shipment_id, ship_date, status, carrier]
+    aliases:
+      order_id: [Order Number, order id]
+      shipment_id: [Shipment ID, tracking row]
+      ship_date: [Shipped At, ship date]
+      status: [Shipment Status, status]
+      carrier: [Ship Carrier, carrier]
+      tracking: [Tracking Number, tracking no]
+    required_fields: [order_id, shipment_id, ship_date, status, carrier]
+    required_when:
+      tracking:
+        status: [shipped]
+    date_formats:
+      ship_date: ["%Y-%m-%d", "%m/%d/%Y", "%d %b %Y"]
+    money_fields: []
+    enums:
+      status:
+        shipped: shipped
+        in transit: shipped
+        delivered: shipped
+        pending: pending
+      carrier:
+        parcel pony: Parcel Pony
+        snail mail: Snail Mail
+        cloud courier: Cloud Courier
+reconciliation:
+  amount_tolerance: "0.00"

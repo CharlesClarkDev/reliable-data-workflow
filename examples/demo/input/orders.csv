@@ -1,0 +1,13 @@
+ Order ID , Ordered At , Customer , Email Address , Order Total , Ship To
+000101,2026-11-30,Mallow & Moss,orders@mallow-moss.example,19.99,"1 Storybook Lane, Fern Hollow"
+000101,2026-11-30,Mallow & Moss,orders@mallow-moss.example,19.99,"1 Storybook Lane, Fern Hollow"
+000102,11/30/2026,Juniper Jars,hello@juniper-jars.example,35.50,"2 Lantern Way, Fern Hollow"
+000103,30-Nov-2026,Otter & Oak,shop@otter-oak.example,12.00,"3 Pebble Road, Fern Hollow"
+000104,2026-11-30,Lilac Llamas,hi@lilac-llamas.example,8.75,"4 Cloudberry Court, Fern Hollow"
+000105,2026-11-30,Confetti Kites,team@confetti-kites.example,22.00,"5 Star Trail, Fern Hollow"
+000105,2026-11-30,Confetti Kites,team@confetti-kites.example,23.00,"5 Star Trail, Fern Hollow"
+000106,2026-11-30,Missing Mailbox,,7.25,"6 Acorn Alley, Fern Hollow"
+000107,2026-11-30,Decimal Dragon,dragon@decimal-dragon.example,1.005,"7 Mossy Bend, Fern Hollow"
+000108,2026-11-30,Formula Fable,=SUM(1+1)@formula-fable.example,4.20,"=HYPERLINK(""https://example.invalid"",""visit"")"
+000109,2026-11-30,Malformed Money,broken-money@example.invalid,not-a-total,"9 Paper Moon Row, Fern Hollow"
+000110,not-a-date,Date Drifter,date-drifter@example.invalid,3.50,"10 Comet Lane, Fern Hollow"
