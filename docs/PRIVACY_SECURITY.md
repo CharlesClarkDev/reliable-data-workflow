@@ -7,3 +7,4 @@
 - Formula-like text is escaped in spreadsheet-compatible outputs to reduce formula injection risk. Review any export before importing it into another system.
 - Run logs include the run ID, counts, and completion status only; they do not include source rows or customer details.
 - XLSX may contain formulas or external links from a source workbook. The adapter reads cell values and does not evaluate formulas; formula cells without cached values may be read as blank. Prefer trusted exports and CSV where practical.
+- Core-property XML normalization parses only the workbook generated during the same run; XML from source inputs is never parsed.

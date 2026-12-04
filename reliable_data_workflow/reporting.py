@@ -4,7 +4,9 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
-from xml.etree import ElementTree as ET
+
+# Trusted provenance: this parser is used only for metadata in the current run's generated workbook.
+from xml.etree import ElementTree as ET  # nosec B405
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pandas as pd
@@ -165,7 +167,8 @@ def write_outputs(
             info.external_attr = source.getinfo(name).external_attr
             content = source.read(name)
             if name == "docProps/core.xml":
-                root = ET.fromstring(content)
+                # Trusted provenance: content is core.xml from the workbook generated above.
+                root = ET.fromstring(content)  # nosec B314
                 for field in ("created", "modified"):
                     element = root.find(f"{{{namespaces['dcterms']}}}{field}")
                     if element is None:

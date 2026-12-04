@@ -59,7 +59,7 @@ See [the configuration reference](docs/CONFIGURATION.md) and the working [demo c
 
 The output directory is managed as one completed workflow run. The utility generates and validates all five outputs in a private sibling staging directory, then promotes the complete directory. A failed run leaves the previous completed result byte-for-byte intact; an existing directory with unrelated files is never replaced. The output directory contains `normalized_orders.csv`, `exceptions.csv`, `workflow_report.xlsx`, `run_summary.json`, and `workflow-<run-id>.log`. Workbook sheets are Summary, Reconciled Orders, Exceptions, and Run Metadata. Headers are frozen, filters are enabled, widths are sized for reading, totals use currency formatting, and exceptions remain visible. The log records the run result but not input rows or customer fields.
 
-Provide a fixed `--run-id` and `--as-of` for stable metadata and reproducible core artifacts. The timestamped text log is intentionally time-varying.
+Byte-for-byte reproducibility of the core artifacts requires fixed input files, configuration, `--run-id`, `--as-of` timestamp, and installed dependency versions. The timestamped text log is intentionally time-varying; workbook serialization can differ across dependency versions even when workbook content is logically identical.
 
 ## Verification
 
