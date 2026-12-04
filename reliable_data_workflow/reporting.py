@@ -1,9 +1,10 @@
 """CSV, JSON-adjacent, and readable Excel output writers."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pandas as pd
@@ -112,6 +113,10 @@ def write_outputs(
             if sheet.title == "Summary":
                 sheet["A1"].font = Font(bold=True, size=16, color="FFFFFF")
                 sheet.row_dimensions[1].height = 28
+                for cell in sheet[8]:
+                    cell.font = Font(bold=True, color="FFFFFF")
+                    cell.fill = PatternFill("solid", fgColor="244A64")
+                    cell.alignment = Alignment(vertical="center")
                 for cell in ("B4", "B5"):
                     sheet[cell].number_format = '"$"#,##0.00;[Red]("$"#,##0.00)'
             if sheet.title == "Reconciled Orders":
@@ -125,7 +130,12 @@ def write_outputs(
                             cell.number_format = "yyyy-mm-dd"
                 for row in sheet.iter_rows(min_row=2):
                     for cell in row:
-                        if cell.value in {"amount_mismatch", "missing_fulfillment", "no_payment"}:
+                        if cell.value in {
+                            "amount_mismatch",
+                            "missing_fulfillment",
+                            "no_payment",
+                            "not_shipped",
+                        }:
                             cell.fill = PatternFill("solid", fgColor="FCE4D6")
                 for col in ("total", "paid_total"):
                     if col in [cell.value for cell in sheet[1]]:
@@ -135,6 +145,16 @@ def write_outputs(
                                 cell.number_format = '"$"#,##0.00;[Red]("$"#,##0.00)'
     # XLSX is a ZIP container; normalize member timestamps so a fixed run is byte-stable.
     normalized_path = workbook_path.with_suffix(".normalized.xlsx")
+    timestamp = fixed_time.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    namespaces = {
+        "cp": "http://schemas.openxmlformats.org/package/2006/metadata/core-properties",
+        "dc": "http://purl.org/dc/elements/1.1/",
+        "dcterms": "http://purl.org/dc/terms/",
+        "dcmitype": "http://purl.org/dc/dcmitype/",
+        "xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    }
+    for prefix, namespace in namespaces.items():
+        ET.register_namespace(prefix, namespace)
     with (
         ZipFile(workbook_path, "r") as source,
         ZipFile(normalized_path, "w", compression=ZIP_DEFLATED, compresslevel=9) as target,
@@ -143,8 +163,20 @@ def write_outputs(
             info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
             info.external_attr = source.getinfo(name).external_attr
-            target.writestr(info, source.read(name), compress_type=ZIP_DEFLATED, compresslevel=9)
+            content = source.read(name)
+            if name == "docProps/core.xml":
+                root = ET.fromstring(content)
+                for field in ("created", "modified"):
+                    element = root.find(f"{{{namespaces['dcterms']}}}{field}")
+                    if element is None:
+                        raise ValueError(f"Workbook core properties are missing {field} metadata.")
+                    element.text = timestamp
+                content = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+            target.writestr(info, content, compress_type=ZIP_DEFLATED, compresslevel=9)
     normalized_path.replace(workbook_path)
+    with ZipFile(workbook_path) as workbook_zip:
+        if workbook_zip.testzip() is not None:
+            raise ValueError("Generated workbook failed ZIP integrity validation.")
     return {
         "normalized_orders": order_path,
         "exceptions": exception_path,

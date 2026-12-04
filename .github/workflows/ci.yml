@@ -4,18 +4,21 @@ on:
   pull_request:
 jobs:
   verify:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     strategy:
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e ".[dev]"
       - run: ruff check .
       - run: ruff format --check .
       - run: python -m pytest
+      - run: python -m pip wheel --no-deps . --wheel-dir build/wheels
       - run: python -m reliable_data_workflow validate-config --config examples/demo/config.yml
       - run: python -m reliable_data_workflow run --config examples/demo/config.yml --input examples/demo/input --output artifacts/demo --run-id demo-2026-12 --as-of 2026-12-01T12:00:00Z

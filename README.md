@@ -49,7 +49,7 @@ See [the configuration reference](docs/CONFIGURATION.md) and the working [demo c
 
 - Dates must match one configured format. Money is parsed with `Decimal` and rounded to cents using Python's explicit decimal quantization behavior (half-even).
 - Required-field, date, money, and enum errors are emitted as row exceptions.
-- Exact duplicate records retain the first occurrence and classify later copies as duplicates. Distinct rows sharing an order, transaction, or shipment key are all classified as conflicts and excluded from automatic reconciliation.
+- Exact duplicate equality is assessed after the configured header, date, status, text, and money normalization. The first normalized row is retained and later copies are classified as duplicates. Distinct rows sharing an order, transaction, or shipment key are conflicts. If a distinct sibling is invalid, otherwise-valid rows under that key are conflicts too; none is selected automatically.
 - Payments and fulfillment rows join only by exact `order_id`. Accepted payments with an unsupported status are excluded as invalid. Payments/shipments without an accepted order are unmatched. Orders without a payment or shipment remain visible in reconciliation results.
 - Every input row belongs to exactly one of accepted, duplicate, invalid, conflicting, or unmatched. An internal invariant fails the run if counts do not add up.
 - Formula-like strings from input are prefixed with an apostrophe before writing CSV or Excel. This is a spreadsheet safety measure, not a guarantee for every downstream importer.
@@ -57,7 +57,7 @@ See [the configuration reference](docs/CONFIGURATION.md) and the working [demo c
 
 ## Outputs
 
-The output directory contains `normalized_orders.csv`, `exceptions.csv`, `workflow_report.xlsx`, `run_summary.json`, and `workflow-<run-id>.log`. Workbook sheets are Summary, Reconciled Orders, Exceptions, and Run Metadata. Headers are frozen, filters are enabled, widths are sized for reading, totals use currency formatting, and exceptions remain visible. The log records the run result but not input rows or customer fields.
+The output directory is managed as one completed workflow run. The utility generates and validates all five outputs in a private sibling staging directory, then promotes the complete directory. A failed run leaves the previous completed result byte-for-byte intact; an existing directory with unrelated files is never replaced. The output directory contains `normalized_orders.csv`, `exceptions.csv`, `workflow_report.xlsx`, `run_summary.json`, and `workflow-<run-id>.log`. Workbook sheets are Summary, Reconciled Orders, Exceptions, and Run Metadata. Headers are frozen, filters are enabled, widths are sized for reading, totals use currency formatting, and exceptions remain visible. The log records the run result but not input rows or customer fields.
 
 Provide a fixed `--run-id` and `--as-of` for stable metadata and reproducible core artifacts. The timestamped text log is intentionally time-varying.
 
@@ -70,7 +70,7 @@ ruff format --check .
 python -m pip install -e ".[dev]"
 ```
 
-The demonstration and tests use synthetic inputs only. GitHub Actions runs lint, format checks, tests, package installation, and the fixed-ID demo on Python 3.11, 3.12, and 3.13.
+The demonstration and tests use synthetic inputs only. GitHub Actions runs lint, format checks, tests, package installation, wheel build, configuration validation, and the fixed-ID demo on Python 3.11, 3.12, and 3.13.
 
 ## Privacy and security
 
